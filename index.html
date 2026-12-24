@@ -54,7 +54,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#3b2259;flex:none}
 </div>
 <script>
 {
-  const COFRE = {"sal":"aQrT9NxCLA5SB/eWB4dS8g==","voltas":600000,"versao":"my1rnaxu","musica":"64c942ea93"};
+  const COFRE = {"sal":"aQrT9NxCLA5SB/eWB4dS8g==","voltas":600000,"versao":"my1rswmb","musica":"64c942ea93"};
   const $ = id => document.getElementById(id), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const LEMBRA = "cantinho-chave", MOV = "cantinho-mov";
   const guarda = { ler(k) { try { return localStorage.getItem(k); } catch { return null; } }, por(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
@@ -106,7 +106,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#3b2259;flex:none}
     guarda.por(MOV, $("mov").checked ? "1" : "0");
     const cache = {};
     window.CALMO = reduzido && !$("mov").checked;
-    window.foto = (n, grande) => { const k = n + (grande ? "" : "-p"); return cache[k] ??= baixar(`c/${k}.bin`).then(abrir).then(b => URL.createObjectURL(new Blob([b], { type: "image/webp" }))).catch(e => { delete cache[k]; throw e; }); };
+    window.foto = (n, grande) => { const k = n + (grande ? "" : "-p"); return cache[k] ??= baixar(`c/${k}.bin?v=${COFRE.versao}`).then(abrir).then(b => URL.createObjectURL(new Blob([b], { type: "image/webp" }))).catch(e => { delete cache[k]; throw e; }); };
     $("porta").classList.add("aberta");
     $("aviso").textContent = "É você mesmo!";
     await new Promise(r => setTimeout(r, window.CALMO ? 100 : 900));
