@@ -54,7 +54,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#3b2259;flex:none}
 </div>
 <script>
 {
-  const COFRE = {"sal":"fmiwD3uJqS2g8ZLRDWU4Ow==","voltas":600000,"versao":"my1qt5ze","musica":"d01f3e6230"};
+  const COFRE = {"sal":"fmiwD3uJqS2g8ZLRDWU4Ow==","voltas":600000,"versao":"my1r89zx","musica":"d01f3e6230"};
   const $ = id => document.getElementById(id), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const LEMBRA = "cantinho-chave", MOV = "cantinho-mov";
   const guarda = { ler(k) { try { return localStorage.getItem(k); } catch { return null; } }, por(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
@@ -75,8 +75,21 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#3b2259;flex:none}
   }
   async function tocaMusica() {
     const b = await pacoteMusica; if (!b) return;
-    musica.src = URL.createObjectURL(new Blob([await abrir(b)], { type: "audio/mp4" })); musica.pronta = true;
-    if (guarda.ler("cantinho-som") !== "false") musica.play().catch(() => {});
+    const som = await abrir(b), quer = () => guarda.ler("cantinho-som") !== "false";
+    const deu = new Promise(r => { musica.onloadedmetadata = () => r(true); musica.onerror = () => r(false); });
+    musica.src = URL.createObjectURL(new Blob([som], { type: "audio/mp4" })); musica.load();
+    if (quer()) musica.play().catch(() => {});
+    if (await deu) { musica.pronta = true; return; }
+    // plano B: se o aparelho recusar o tocador comum, toca pelo Web Audio
+    const ctx = window.CTX, faixa = await new Promise((ok, no) => { const p = ctx.decodeAudioData(som, ok, no); p?.then?.(ok, no); });
+    let fonte = null, desde = 0, onde = 0;
+    window.MUSICA = {
+      pronta: true, planoB: true, duration: faixa.duration, get paused() { return !fonte; },
+      get currentTime() { return fonte ? (onde + ctx.currentTime - desde) % faixa.duration : onde; },
+      async play() { if (fonte) return; fonte = ctx.createBufferSource(); fonte.buffer = faixa; fonte.loop = true; fonte.connect(ctx.destination); desde = ctx.currentTime; fonte.start(0, onde); },
+      pause() { if (!fonte) return; onde = this.currentTime; fonte.stop(); fonte = null; }
+    };
+    if (quer()) window.MUSICA.play();
   }
 
   async function derivar(senha) {
