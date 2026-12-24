@@ -54,14 +54,14 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#3b2259;flex:none}
 </div>
 <script>
 {
-  const COFRE = {"sal":"fmiwD3uJqS2g8ZLRDWU4Ow==","voltas":600000,"versao":"my1r89zx","musica":"d01f3e6230"};
+  const COFRE = {"sal":"aQrT9NxCLA5SB/eWB4dS8g==","voltas":600000,"versao":"my1rnaxu","musica":"64c942ea93"};
   const $ = id => document.getElementById(id), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const LEMBRA = "cantinho-chave", MOV = "cantinho-mov";
   const guarda = { ler(k) { try { return localStorage.getItem(k); } catch { return null; } }, por(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
   const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduzido) { $("opcao-mov").hidden = false; $("mov").checked = guarda.ler(MOV) === "1"; }
   let chave;
-  const normal = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const normal = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/h/g, "").replace(/(.)\1+/g, "$1");
   const abrir = async buf => { const b = new Uint8Array(buf); return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, chave, b.subarray(12)); };
   const baixar = async u => { const r = await fetch(u); if (!r.ok) throw Error("rede"); return r.arrayBuffer(); };
 
